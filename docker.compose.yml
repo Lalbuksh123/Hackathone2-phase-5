@@ -1,0 +1,32 @@
+version: '3.8'
+services:
+  # Redpanda (Kafka replacement)
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.2.1
+    container_name: phase5-redpanda
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:9092
+      - --pandaproxy-addr 0.0.0.0:8082
+      - --advertise-pandaproxy-addr localhost:8082
+    ports:
+      - "9092:9092"
+      - "19092:19092"
+      - "8082:8082"
+
+  # Redis for State Store
+  redis:
+    image: redis:6
+    container_name: dapr_redis
+    ports:
+      - "6379:6379"
+
+  # Zipkin for Tracing
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: dapr_zipkin
+    ports:
+      - "9411:9411"
